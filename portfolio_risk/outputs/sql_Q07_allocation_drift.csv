@@ -1,0 +1,13 @@
+ticker,asset_class,sector,market_value,target_pct,current_pct,drift_pp,unrealised_pnl
+GOLDBEES,Gold ETF,Gold,314803.0,12.0,18.8,6.8,194828.0
+BHARTIARTL,Indian Equity,Telecom,197964.0,7.0,11.8,4.8,128634.0
+MON100,International Equity ETF,US Technology-heavy,203179.0,8.0,12.1,4.1,123292.0
+SUNPHARMA,Indian Equity,Healthcare,114680.0,5.0,6.8,1.8,65227.0
+LT,Indian Equity,Industrials,103595.0,5.0,6.2,1.2,54919.0
+JUNIORBEES,India Equity ETF,Diversified Large/Mid Cap,152273.0,9.0,9.1,0.1,62383.0
+ITC,Indian Equity,Consumer Staples,71535.0,6.0,4.3,-1.7,11772.0
+NIFTYBEES,India Equity ETF,Diversified Large Cap,219853.0,15.0,13.1,-1.9,69889.0
+RELIANCE,Indian Equity,Energy & Conglomerate,103157.0,10.0,6.2,-3.8,3912.0
+INFY,Indian Equity,Information Technology,37670.0,6.0,2.2,-3.8,-21306.0
+HDFCBANK,Indian Equity,Financials,102912.0,10.0,6.1,-3.9,3251.0
+TCS,Indian Equity,Information Technology,45743.0,7.0,2.7,-4.3,-21770.0

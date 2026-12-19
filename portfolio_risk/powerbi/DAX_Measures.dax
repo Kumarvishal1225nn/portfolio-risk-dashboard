@@ -1,0 +1,99 @@
+// =====================================================================
+// Portfolio Risk Dashboard - DAX measures
+// Model (star schema, all relationships single-direction, many-to-one):
+//   fact_price[date]           -> dim_date[date]      fact_price[ticker]          -> dim_security[ticker]
+//   fact_position_value[date]  -> dim_date[date]      fact_position_value[ticker] -> dim_security[ticker]
+//   fact_portfolio[date]       -> dim_date[date]
+//   fact_position[ticker]      -> dim_security[ticker]
+// What-if parameter:  'Risk Free'[Risk Free Value]   (GENERATESERIES(0.04, 0.08, 0.0025), default 0.06)
+// Store measures in an empty table  _Measures.
+// =====================================================================
+
+// ---------- Portfolio value & return ----------------------------------
+Portfolio Value =
+    CALCULATE ( SUM ( fact_portfolio[nav] ), LASTDATE ( fact_portfolio[date] ) )
+
+Start Value =
+    CALCULATE ( SUM ( fact_portfolio[nav] ), FIRSTDATE ( fact_portfolio[date] ) )
+
+Total Return % =
+    DIVIDE ( [Portfolio Value], [Start Value] ) - 1
+
+Years in Range =
+    DIVIDE ( DATEDIFF ( MIN ( fact_portfolio[date] ), MAX ( fact_portfolio[date] ), DAY ), 365.25 )
+
+CAGR % =
+    POWER ( DIVIDE ( [Portfolio Value], [Start Value] ), DIVIDE ( 1, [Years in Range] ) ) - 1
+
+// ---------- Risk -----------------------------------------------------
+Ann. Volatility % =                           // sample st. dev. of daily returns x sqrt(252)
+    STDEVX.S ( FILTER ( fact_portfolio, NOT ISBLANK ( fact_portfolio[ret] ) ), fact_portfolio[ret] ) * SQRT ( 252 )
+
+Sharpe Ratio =
+    DIVIDE ( [CAGR %] - SELECTEDVALUE ( 'Risk Free'[Risk Free Value], 0.06 ), [Ann. Volatility %] )
+
+Downside Deviation % =
+    STDEVX.S ( FILTER ( fact_portfolio, fact_portfolio[ret] < 0 ), fact_portfolio[ret] ) * SQRT ( 252 )
+
+Sortino Ratio =
+    DIVIDE ( [CAGR %] - SELECTEDVALUE ( 'Risk Free'[Risk Free Value], 0.06 ), [Downside Deviation %] )
+
+Max Drawdown % =                              // dynamic: respects the date slicer
+VAR Dates = VALUES ( fact_portfolio[date] )
+RETURN
+    MINX (
+        Dates,
+        VAR d = fact_portfolio[date]
+        VAR nav_d = CALCULATE ( SUM ( fact_portfolio[nav] ), fact_portfolio[date] = d )
+        VAR peak = CALCULATE ( MAX ( fact_portfolio[nav] ), FILTER ( ALLSELECTED ( fact_portfolio[date] ), fact_portfolio[date] <= d ) )
+        RETURN DIVIDE ( nav_d, peak ) - 1
+    )
+
+VaR 95% 1-day % =                             // historical simulation
+    - PERCENTILEX.INC ( FILTER ( fact_portfolio, NOT ISBLANK ( fact_portfolio[ret] ) ), fact_portfolio[ret], 0.05 )
+
+VaR 95% 1-day (INR) =
+    [VaR 95% 1-day %] * [Portfolio Value]
+
+Beta vs Nifty =                               // cov(rp, rm) / var(rm)
+VAR T = FILTER ( fact_portfolio, NOT ISBLANK ( fact_portfolio[ret] ) && NOT ISBLANK ( fact_portfolio[nifty_ret] ) )
+VAR mp = AVERAGEX ( T, fact_portfolio[ret] )
+VAR mm = AVERAGEX ( T, fact_portfolio[nifty_ret] )
+VAR cov = AVERAGEX ( T, ( fact_portfolio[ret] - mp ) * ( fact_portfolio[nifty_ret] - mm ) )
+VAR var_m = AVERAGEX ( T, ( fact_portfolio[nifty_ret] - mm ) ^ 2 )
+RETURN DIVIDE ( cov, var_m )
+
+// ---------- Benchmark ---------------------------------------------
+Nifty Return % =
+    DIVIDE ( CALCULATE ( SUM ( fact_portfolio[nifty_close] ), LASTDATE ( fact_portfolio[date] ) ),
+             CALCULATE ( SUM ( fact_portfolio[nifty_close] ), FIRSTDATE ( fact_portfolio[date] ) ) ) - 1
+
+Excess Return vs Nifty % = [Total Return %] - [Nifty Return %]
+
+// ---------- Allocation & exposure (security / asset class in filter context)
+Market Value =
+    CALCULATE ( SUM ( fact_position_value[market_value] ), LASTDATE ( fact_position_value[date] ) )
+
+Allocation % =
+    DIVIDE ( [Market Value], CALCULATE ( [Market Value], ALL ( dim_security ) ) )
+
+Target Weight % = SUM ( dim_security[target_weight] )
+
+Drift vs Target (pp) = [Allocation %] - [Target Weight %]
+
+Unrealised P&L =
+    [Market Value] - SUM ( fact_position[cost] )
+
+// ---------- Holding-level analytics (ticker in context, uses fact_price)
+Holding Return % =
+    DIVIDE ( CALCULATE ( SUM ( fact_price[close] ), LASTDATE ( fact_price[date] ) ),
+             CALCULATE ( SUM ( fact_price[close] ), FIRSTDATE ( fact_price[date] ) ) ) - 1
+
+Holding Volatility % =
+    STDEVX.S ( FILTER ( fact_price, NOT ISBLANK ( fact_price[daily_return] ) ), fact_price[daily_return] ) * SQRT ( 252 )
+
+Holding CAGR % =
+    POWER ( 1 + [Holding Return %], DIVIDE ( 365.25, DATEDIFF ( MIN ( fact_price[date] ), MAX ( fact_price[date] ), DAY ) ) ) - 1
+
+Holding Sharpe =
+    DIVIDE ( [Holding CAGR %] - SELECTEDVALUE ( 'Risk Free'[Risk Free Value], 0.06 ), [Holding Volatility %] )

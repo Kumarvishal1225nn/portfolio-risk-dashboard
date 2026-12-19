@@ -1,0 +1,14 @@
+ticker,asset_class,days,total_return_pct,cagr_pct,ann_vol_pct,sharpe
+GOLDBEES,Gold ETF,1240,162.39,21.31,18.38,0.833
+BHARTIARTL,Indian Equity,1240,185.54,23.38,21.47,0.809
+MON100,International Equity ETF,1240,154.33,20.55,21.8,0.668
+SUNPHARMA,Indian Equity,1240,131.9,18.34,19.87,0.621
+LT,Indian Equity,1240,112.82,16.33,24.41,0.423
+JUNIORBEES,India Equity ETF,1240,69.4,11.13,16.62,0.309
+NIFTYBEES,India Equity ETF,1240,46.6,7.96,12.73,0.154
+NIFTY50,Benchmark,1240,38.85,6.79,13.93,0.057
+ITC,Indian Equity,1240,19.7,3.67,20.33,-0.115
+RELIANCE,Indian Equity,1240,3.94,0.78,23.23,-0.225
+HDFCBANK,Indian Equity,1240,3.26,0.64,21.27,-0.252
+INFY,Indian Equity,1240,-36.13,-8.59,26.41,-0.552
+TCS,Indian Equity,1240,-32.25,-7.5,22.91,-0.589

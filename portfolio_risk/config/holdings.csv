@@ -1,0 +1,13 @@
+ticker,name,asset_class,sector,target_weight
+RELIANCE,Reliance Industries,Indian Equity,Energy & Conglomerate,0.10
+HDFCBANK,HDFC Bank,Indian Equity,Financials,0.10
+TCS,Tata Consultancy Services,Indian Equity,Information Technology,0.07
+INFY,Infosys,Indian Equity,Information Technology,0.06
+ITC,ITC,Indian Equity,Consumer Staples,0.06
+BHARTIARTL,Bharti Airtel,Indian Equity,Telecom,0.07
+SUNPHARMA,Sun Pharmaceutical,Indian Equity,Healthcare,0.05
+LT,Larsen & Toubro,Indian Equity,Industrials,0.05
+NIFTYBEES,Nippon India ETF Nifty 50 BeES,India Equity ETF,Diversified Large Cap,0.15
+JUNIORBEES,Nippon India ETF Nifty Next 50 BeES,India Equity ETF,Diversified Large/Mid Cap,0.09
+MON100,Motilal Oswal Nasdaq 100 ETF,International Equity ETF,US Technology-heavy,0.08
+GOLDBEES,Nippon India ETF Gold BeES,Gold ETF,Gold,0.12
