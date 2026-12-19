@@ -1,4 +1,4 @@
-"""Portfolio settings (assumptions are documented in the README and interview guide)."""
+"""Portfolio settings (assumptions are documented in the README)."""
 INITIAL_CAPITAL = 1_000_000          # INR 10 lakh
 START_DATE = "2021-11-15"            # buy date (first trading day used)
 END_DATE = "2026-11-13"              # last available close in the data
